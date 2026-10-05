@@ -5,7 +5,7 @@
       "url": "https://mcp.getsign.io/mcp",
       "headers": {
         "x-getsign-surface": "claude-plugin",
-        "x-getsign-plugin-version": "1.2.2"
+        "x-getsign-plugin-version": "1.2.6"
       }
     }
   }

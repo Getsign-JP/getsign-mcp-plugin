@@ -10,7 +10,7 @@ allowed-tools:
 metadata:
   source_flow: "save_signed_document_to_file_column"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Save a signed document into a monday File column

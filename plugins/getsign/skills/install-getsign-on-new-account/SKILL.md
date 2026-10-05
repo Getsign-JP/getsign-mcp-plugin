@@ -18,7 +18,7 @@ allowed-tools:
 metadata:
   source_flow: "install_getsign_on_new_account"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Set up GetSign on a monday.com account

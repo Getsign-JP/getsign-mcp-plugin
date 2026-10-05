@@ -1,10 +1,12 @@
 ---
 name: "send-new-document"
-description: "Send a document that has no GetSign template yet out for signature from a monday.com board: upload it, attach it to a signing workflow, map the signature fields, point them at a signer column, send, then track through to the signed copy. Use when someone says: 'send this for signature'; 'get this signed'; 'send the contract out for signing'; 'send this NDA to the client to sign'; 'email this document for a signature'. Starts with `getsign_create_template`. Needs `file_name`, `content_type` to begin; ask for what is missing rather than guessing."
+description: "Send a document that has no GetSign template yet out for signature from a monday.com board: upload it, attach it to a signing workflow, map the signature fields, point them at a signer column, send, then track through to the signed copy. Use when someone says: 'send this for signature'; 'get this signed'; 'send the contract out for signing'; 'send this NDA to the client to sign'; 'email this document for a signature'. Starts with `getsign_send_document`. Needs `board_id`, `item_id` to begin; ask for what is missing rather than guessing."
 license: "MIT"
 allowed-tools:
   - mcp__plugin_getsign_getsign__getsign_help
   - mcp__getsign__getsign_help
+  - mcp__plugin_getsign_getsign__getsign_send_document
+  - mcp__getsign__getsign_send_document
   - mcp__plugin_getsign_getsign__getsign_create_template
   - mcp__getsign__getsign_create_template
   - mcp__plugin_getsign_getsign__getsign_validate_document_placeholders
@@ -30,7 +32,7 @@ allowed-tools:
 metadata:
   source_flow: "send_new_document"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Send a new document for signature
@@ -45,6 +47,30 @@ This is not the flow for a document that already exists as a GetSign template.
 If the user says "the usual NDA" or "our standard contract", call
 `getsign_list_template_gallery` first and attach the existing template with
 `getsign_select_template_for_workflow` instead of uploading a second copy.
+
+## Two paths — pick one
+
+**One signer, from a monday item: use `getsign_send_document`.** Call it with
+`board_id` + `item_id` and keep calling it. The server runs the whole chain
+below — workflow, upload, detection, signer, send — and stops only when a person
+has to decide something:
+
+- `needs_input` — ask the user the one `question` (never answer it for them),
+  then call again with the answer in the field named by `resume_with`.
+- `needs_client_action` — do the presigned PUT yourself (rules under
+  *Uploading* below), then call again with `storage_key`. A client that cannot
+  PUT (Claude.ai, Claude Desktop) passes `stored_file_column_id` for a file
+  already in a monday File column instead.
+- `needs_other_tool` — only for a DOCX: run the named tool, then call again.
+- `CONFIRMATION_REQUIRED` — detection and send are gated: show the summary,
+  get a real answer, retry with `confirm=true` and the same token.
+- `sent` — go to *After you send*.
+
+On this path do **not** also run the step-by-step tools. They would upload a
+second copy of the document and can create a second workflow.
+
+**Several signers, a signing order, or the user wants control of each step:**
+skip `getsign_send_document` and follow the rest of this skill.
 
 ## Before you start
 
@@ -146,46 +172,52 @@ single signer.
 
 ## Steps
 
-1. `getsign_create_template`
+1. `getsign_send_document`
+   - **a branch — pick ONE path, never both.** One signer, sending from a monday item: call this with `board_id` + `item_id` and keep calling it, relaying each `needs_input` question to the user and passing the answer named in `resume_with`. It runs every step below itself (workflow, upload, detect, signer, send), so once it returns `sent` go straight to `getsign_status` and do NOT run the steps in between — doing so uploads a second copy and can create a second workflow. Skip this step and start at `getsign_create_template` only when there are several signers, a signing order, or the user wants to control each step.
+   - requires `board_id`, `item_id`
+   - next `getsign_status`
+   - failures: NO_SIGNER_COLUMN: the board has no email/people column, a human has to add one. NO_SIGNERS_MAPPED: open getsign_get_document_url(action=edit). A file detected on an earlier call comes back as a redetect question: ask the user, then pass redetect=refine + refine_note or redetect=restart.
+2. `getsign_create_template`
+   - Only on the step-by-step path — skip it if `getsign_send_document` is already handling this send.
    - requires `file_name`, `content_type`
    - next `getsign_create_template`, `getsign_validate_document_placeholders`, `getsign_select_template_for_workflow`
    - failures: storage_key from call 1 must be reused verbatim in call 2 — it names the S3 object the PUT just wrote to. Skipping the PUT step (or PUT-ing to the wrong url) makes call 2 register a template pointing at empty/missing content with no error at either step.
-2. `getsign_validate_document_placeholders`
+3. `getsign_validate_document_placeholders`
    - PDF or DOCX, and only once the template is on the workflow — right after getsign_create_template call 2 when envelope_id+item_id attached it, or after getsign_select_template_for_workflow / getsign_duplicate_template_for_workflow. Do not wait until send. If the PDF contains {board column id} tokens, offer a DOCX. If they choose DOCX, remove the PDF with getsign_delete_envelope_document first, then upload the DOCX and validate again. If they keep the PDF, warn that those placeholders may not be reflected as needed, then continue.
    - requires `file_id or template_id`, `envelope_id or board_id`
    - next `getsign_validate_document_placeholders`, `getsign_get_document_url`, `getsign_get_signer_data`
    - failures: PDF merge tokens cannot be rewritten. Prefer a DOCX. If they choose DOCX, remove the PDF with getsign_delete_envelope_document first, then upload the DOCX. If they keep the PDF, warn that placeholders may not be reflected as needed. Ambiguous duplicate column titles are not auto-picked — pass mappings after the user chooses. Never rewrite a column id to a title or a Monday cell value. Unmatched tokens stay as literal {token} if the user proceeds.
-3. `getsign_list_workflows_for_board`
+4. `getsign_list_workflows_for_board`
    - requires `board_id`
    - next `getsign_get_workflow`, `getsign_ensure_board_view`, `getsign_create_workflow`
-4. `getsign_ensure_board_view`
+5. `getsign_ensure_board_view`
    - requires `board_id`
    - next `getsign_list_workflows_for_board`, `getsign_get_workflow`
    - failures: Needs a live AppFeatureBoardView named 'getsign board view' on the installed GetSign app version, and Monday scopes that allow creating board views.
-5. `getsign_create_workflow`
+6. `getsign_create_workflow`
    - **conditional — ask before calling this when a workflow already exists.** The `getsign_list_workflows_for_board` step above is a branch, not a formality: if it returned any workflow, do NOT silently reuse one and do NOT silently call this tool either. Present the existing workflow(s) (name + `envelope_id`) alongside a 'create a new workflow' option and ask the user to choose — call `getsign_get_workflow` on any they're considering to surface its settings first. Only call this tool if the user picks create; every call creates a brand-new envelope on the board with no dedup by name, so calling it unasked litters the board with duplicate workflows. Call it directly, without asking, only when the list came back empty. Once it exists, always ask the two post_create_questions from the response before attaching anything: template workflow vs. Use stored document, and which optional features (if any) to enable.
    - requires `board_id`, `workflow_name`
    - next `getsign_ensure_board_view`, `getsign_select_template_for_workflow`, `getsign_get_workflow`
    - failures: MISSING_WORKFLOW_NAME: workflow_name was blank or whitespace-only, so nothing was created. Ask the user what to name the workflow — don't pick one yourself — then retry. The name shows on the monday board, so suggest the source document or agreement type (e.g. 'NDA - Acme Corp').
-6. `getsign_get_document_url`
+7. `getsign_get_document_url`
    - requires `action=edit or action=preview`, `envelope_id + item_id, or template_id + file_id`, `optional file_id on item`, `optional edit_template only for action=edit`
    - next `getsign_detect_placeholders_ai`, `getsign_get_signer_data`, `getsign_send_signature_request`
    - failures: Requires GETSIGN_APPLICATION_URL and a connected user session. Rejects an unknown action, both ID shapes, neither ID shape, and edit_template on preview. If no item document exists, attach or generate one first.
-7. `getsign_get_signer_data`
+8. `getsign_get_signer_data`
    - requires `envelope_id`, `item_id`
    - next `getsign_save_document_configuration`, `getsign_send_signature_request`, `getsign_get_document_url`
-8. `getsign_save_document_configuration`
+9. `getsign_save_document_configuration`
    - requires `action=placeholders or action=signing_order`, `placeholders (action=placeholders)`, `envelope_id + item_id + file_id or template_id (placeholders)`, `envelope_id + item_id (signing_order)`, `optional field_assignments / ordered_signers / is_template_update`
    - next `getsign_monday_item`, `getsign_get_document_url`, `getsign_get_signer_data`
    - failures: action=placeholders: pass one ID shape, not both. merge=True fetches current fields first. field_assignments[].placeholder_id must match detect ids. assignee_column_type must be email/people/mirror-email-column — take ids from getsign_monday_item's signer_columns (or this tool's response when unassigned). Always call getsign_detect_placeholders_ai first and pass its data.placeholders through — hand-typed coordinates are accepted with no error but silently fail to render in the editor and fail to resolve a signer. action=signing_order: fails if no signers are mapped yet, if ordered_signers does not match every mapped signer, if only one signer is mapped, or if signing has already started. Reset first with getsign_reset_signing_process (starts disabled — enable it with getsign_manage_tools) if you need to change order mid-flight.
-9. `getsign_send_signature_request`
+10. `getsign_send_signature_request`
    - requires `envelope_id`, `item_id`
    - next `getsign_status`, `getsign_status`, `getsign_get_signer_data`
    - failures: CONFIRMATION_REQUIRED: show summary_text, then re-call with confirm=true and confirmation_token (same params). INVALID_CONFIRMATION_TOKEN: start over without confirm. MISSING_SIGNATURE_FIELDS: response includes next_tool=getsign_get_document_url with action=edit — call it and share the editor URL.
-10. `getsign_status`
+11. `getsign_status`
    - requires `envelope_id+item_id for history, or board_id for board actions`
    - next `getsign_download_signed_documents`, `getsign_generate_signing_link`
-11. `getsign_download_signed_documents`
+12. `getsign_download_signed_documents`
    - requires `envelope_id`, `item_id`
    - next `getsign_status`
    - failures: Fails if signing is not complete, no signed documents exist, or the signed snapshot is not ready yet. Links expire quickly and must not be shared publicly.

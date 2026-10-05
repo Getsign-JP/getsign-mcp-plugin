@@ -10,7 +10,7 @@ allowed-tools:
 metadata:
   source_flow: "board_pending_signatures"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Find out who still hasn't signed

@@ -1,7 +1,7 @@
 {
   "name": "getsign",
-  "version": "1.2.2",
-  "description": "Send documents for signature from monday.com boards in plain language. Upload and map a new document, onboard an account that has never installed GetSign, and chase who still hasn't signed — every step in the order the GetSign API actually requires. Built on the official GetSign MCP server.",
+  "version": "1.2.6",
+  "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
   "author": {
     "name": "GetSign",
     "url": "https://getsign.io",
@@ -23,11 +23,11 @@
     "audit-trail"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "GetSign",
-    "shortDescription": "E-signatures on monday.com boards",
-    "longDescription": "Send documents for signature from monday.com boards in plain language. Upload and map a new document, onboard an account that has never installed GetSign, and chase who still hasn't signed — every step in the order the GetSign API actually requires. Built on the official GetSign MCP server.",
+    "shortDescription": "E-signatures on monday.com",
+    "longDescription": "GetSign connects monday.com boards to GetSign e-signatures. From a conversation you can:\n- upload a document, or use one already in a board File column, and attach it to a signing workflow on the board\n- detect signature fields and assign them to a signer column on the board, and set a signing order\n- send the document for signature (you are asked to confirm before anything is sent)\n- check who has and hasn't signed across a board, and view an item's signing history\n- download the signed document\n- help an account admin install and connect GetSign on a monday.com account\n\nIntended for monday.com users who send contracts, NDAs and other documents for signature from their boards.\n\nLimitations: requires a monday.com account with the GetSign app installed and connected; installing the app needs a monday.com account admin. Signers are taken from an existing email, people or mirror column on the board, so a signer cannot be added by typing an email address. Supported document formats are PDF, DOC and DOCX.",
     "developerName": "GetSign",
     "category": "Productivity",
     "capabilities": [
@@ -35,6 +35,7 @@
       "Write"
     ],
     "websiteURL": "https://getsign.io",
+    "supportURL": "https://getsign.io/support",
     "privacyPolicyURL": "https://getsign.io/privacy-policy",
     "termsOfServiceURL": "https://getsign.io/terms-of-service",
     "defaultPrompt": [

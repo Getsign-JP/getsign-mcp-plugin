@@ -20,7 +20,7 @@ allowed-tools:
 metadata:
   source_flow: "create_or_update_workflow"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Create or update a signing workflow

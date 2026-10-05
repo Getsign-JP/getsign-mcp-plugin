@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.6
+
+- `send-new-document` now opens with a choice of two paths. For one signer from a monday item, `getsign_send_document` runs the whole send on the server and asks the user one question at a time; the step-by-step tools remain for several signers, a signing order, or step-by-step control. This is one skill, not a second one for sending. Needs GetSign MCP 1.3.0 or later, the first release with `getsign_send_document`.
+- Submittable to the ChatGPT / Codex plugin directory. The description no longer makes claims a reviewer cannot check, the Codex listing gains a long description that states what the plugin does, who it is for and its limits, the short description fits OpenAI's 30-character cap, and the listing links `https://getsign.io/support`.
+- The Codex manifest now reads its MCP server from `.codex-mcp.json`, which declares OAuth the way OpenAI's plugin portal expects. Claude Code keeps `.mcp.json` unchanged.
+- 1.2.3 to 1.2.5 were directory-review drafts and were never published here.
+
 ## 1.2.2
 
 - Every skill now opens by calling `getsign_help` for its flow, so the step order it works from is the server's live one rather than whatever was cached when the plugin was installed. A host refreshes these files only when the plugin version moves, so a skill could otherwise run a recipe several releases old with nothing to show it.

@@ -1,8 +1,8 @@
 {
   "name": "getsign",
   "displayName": "GetSign",
-  "description": "Send documents for signature from monday.com boards in plain language. Upload and map a new document, onboard an account that has never installed GetSign, and chase who still hasn't signed — every step in the order the GetSign API actually requires. Built on the official GetSign MCP server.",
-  "version": "1.2.2",
+  "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
+  "version": "1.2.6",
   "author": {
     "name": "GetSign",
     "email": "appsupport@jetpackwork.com"
@@ -37,7 +37,7 @@
       "url": "https://mcp.getsign.io/mcp",
       "headers": {
         "x-getsign-surface": "cursor-plugin",
-        "x-getsign-plugin-version": "1.2.2"
+        "x-getsign-plugin-version": "1.2.6"
       }
     }
   }

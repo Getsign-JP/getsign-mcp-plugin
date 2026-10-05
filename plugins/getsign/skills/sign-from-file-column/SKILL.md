@@ -26,7 +26,7 @@ allowed-tools:
 metadata:
   source_flow: "sign_from_file_column"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.2.0"
+  getsign_mcp_version: "1.3.0"
 ---
 
 # Sign a document straight from a monday File column

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "getsign": {
+      "url": "https://mcp.getsign.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth"
+          }
+        }
+      }
+    }
+  }
+}
