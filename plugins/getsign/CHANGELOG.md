@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0
+
+- The hosted GetSign MCP server moved to `https://board-mcp.getsign.io/mcp`. `https://mcp.getsign.io/mcp` no longer serves it, so reconnect and sign in again after updating the plugin.
+
+## 1.2.9
+
+- Each skill follows its own steps. The opening `getsign_get_guide` call only records which skill ran; it no longer replaces the skill's steps with ones fetched from the server.
+- Skills use the renamed tools: `getsign_find_monday_item`, `getsign_get_signing_status`, `getsign_get_guide`, `getsign_list_workflow_documents`, `getsign_delete_workflow_document`, `getsign_detect_document_fields` and `getsign_check_and_fix_document_placeholders`. Needs GetSign MCP 1.8.0 or later.
+- The review case for an unsent item checks its signing history and reports whether a request has been sent, separately from whether the document has been signed.
+
+## 1.2.8
+
+- Built against GetSign MCP 1.7.4, which gives ChatGPT and Codex every tool up front, with no tool switch. No skill changes.
+
+## 1.2.7
+
+- Signing order is its own tool, `getsign_save_signing_order`, instead of `getsign_save_document_configuration` with `action=signing_order`. `send-new-document` lists it as an optional step after the signer check. Needs GetSign MCP 1.7.2 or later.
+
 ## 1.2.6
 
 - `send-new-document` now opens with a choice of two paths. For one signer from a monday item, `getsign_send_document` runs the whole send on the server and asks the user one question at a time; the step-by-step tools remain for several signers, a signing order, or step-by-step control. This is one skill, not a second one for sending. Needs GetSign MCP 1.3.0 or later, the first release with `getsign_send_document`.

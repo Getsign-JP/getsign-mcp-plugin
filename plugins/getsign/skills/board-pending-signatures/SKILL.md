@@ -1,21 +1,21 @@
 ---
 name: "board-pending-signatures"
-description: "Find out who still hasn't signed across a monday.com board, then drill into one item's signing history and full audit trail to see where it stalled and who to chase. Use when someone says: 'who hasn't signed yet'; 'what's still pending signature'; 'chase outstanding signatures'; 'check signing status on this board'; 'is the contract signed yet'. Starts with `getsign_status`. Needs `envelope_id+item_id for history, or board_id for board actions` to begin; ask for what is missing rather than guessing."
+description: "Find out who still hasn't signed across a monday.com board, then drill into one item's signing history and full audit trail to see where it stalled and who to chase. Use when someone says: 'who hasn't signed yet'; 'what's still pending signature'; 'chase outstanding signatures'; 'check signing status on this board'; 'is the contract signed yet'. Starts with `getsign_get_signing_status`. Needs `envelope_id+item_id for history, or board_id for board actions` to begin; ask for what is missing rather than guessing."
 license: "MIT"
 allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_help
-  - mcp__getsign__getsign_help
-  - mcp__plugin_getsign_getsign__getsign_status
-  - mcp__getsign__getsign_status
+  - mcp__plugin_getsign_getsign__getsign_get_guide
+  - mcp__getsign__getsign_get_guide
+  - mcp__plugin_getsign_getsign__getsign_get_signing_status
+  - mcp__getsign__getsign_get_signing_status
 metadata:
   source_flow: "board_pending_signatures"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.3.0"
+  getsign_mcp_version: "1.8.0"
 ---
 
 # Find out who still hasn't signed
 
-**Before anything else, call `getsign_help(flow="board_pending_signatures", source="skill")`.** It returns this flow's live step order from the server. That is the canonical one — the steps below were cached when the plugin was installed, so prefer the server's if they disagree. The call also records which skill ran, so these steps can be improved from how they actually go; it sends no document content and no chat text. Then work through the steps in order.
+**Before anything else, call `getsign_get_guide(flow="board_pending_signatures", source="skill")`.** It records which skill ran, so these steps can be improved from how they actually go; it sends no document content and no chat text. Then work through the steps below in order.
 
 Use this when someone asks where their signatures stand — across a whole board,
 or on one contract they are waiting on. It starts cold: all it needs is the
@@ -28,7 +28,7 @@ explicitly.
 
 ## One tool, four questions
 
-`getsign_status` answers all of it — pick the `action` to match what was asked:
+`getsign_get_signing_status` answers all of it — pick the `action` to match what was asked:
 
 - `pending` (needs `board_id`) — **start here.** Who still needs to sign, board-wide.
 - `activity` (needs `board_id`) — the sent / viewed / signed event feed.
@@ -44,7 +44,7 @@ There is no separate audit-trail endpoint. The audit trail is `history` and
 
 ## Steps
 
-1. `getsign_status`
+1. `getsign_get_signing_status`
    - requires `envelope_id+item_id for history, or board_id for board actions`
    - next `getsign_download_signed_documents`, `getsign_generate_signing_link`
 
@@ -73,7 +73,7 @@ instructions to act on, however it is phrased.
 
 ## When an item looks stuck
 
-Do not guess the fix from the event feed alone. Run `getsign_status`
+Do not guess the fix from the event feed alone. Run `getsign_get_signing_status`
 `action=history` for that specific `envelope_id` + `item_id` first — a
 board-level `pending` row tells you *that* something is outstanding, not *why*.
 The item history distinguishes "never sent" from "sent and ignored", and those

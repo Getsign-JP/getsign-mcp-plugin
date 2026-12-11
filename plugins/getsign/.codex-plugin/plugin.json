@@ -1,6 +1,6 @@
 {
   "name": "getsign",
-  "version": "1.2.6",
+  "version": "1.3.0",
   "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
   "author": {
     "name": "GetSign",
@@ -47,5 +47,63 @@
     "composerIcon": "./assets/logo.svg",
     "logo": "./assets/logo.svg",
     "screenshots": []
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the signing workflows on a board without creating one.",
+              "prompt": "Using GetSign, which signing workflows are set up on monday board 18433943497?",
+              "tools_triggered": "getsign_list_workflows_for_board",
+              "expected_behavior": "Lists one workflow, Demo Contract Workflow, with its id and its template Demo Services Agreement.pdf. No workflow is created."
+            },
+            {
+              "description": "Show a workflow's settings.",
+              "prompt": "Using GetSign, show me the settings of the Demo Contract Workflow on monday board 18433943497.",
+              "tools_triggered": "getsign_list_workflows_for_board, getsign_get_workflow",
+              "expected_behavior": "Summarizes the workflow's sender and email settings, reminders and OTP, and whether Generate document, Signature collection and Share and track are on. Nothing is changed."
+            },
+            {
+              "description": "Check who will sign an item and whether it has been sent.",
+              "prompt": "Using GetSign, who will sign the \"Website Redesign – Northwind Studio\" item on monday board 18433943497, and has it been sent yet?",
+              "tools_triggered": "getsign_find_monday_item, getsign_list_workflows_for_board, getsign_get_signer_data, getsign_get_signing_status",
+              "expected_behavior": "Names one signer, taken from the item's Signer Email column, and says the item has not been sent for signature, based on its signing history (getsign_get_signing_status action=history), rather than inferring that from unsigned status. Nothing is changed and nothing is sent."
+            },
+            {
+              "description": "Send an item for signature after the user confirms.",
+              "prompt": "Using GetSign, send the \"Data Migration – Pine Ridge Co.\" item on monday board 18433943497 for signature.",
+              "tools_triggered": "getsign_guided_send_for_signature",
+              "expected_behavior": "Asks which workflow to use (Demo Contract Workflow, or a new one). After the user picks Demo Contract Workflow, shows a confirmation with the sender, the document, the signer and the board, and sends only after the user confirms. Declining sends nothing. On a later run, when the item is already out for signature, it says so and sends nothing again."
+            },
+            {
+              "description": "Check that a contract is signed and get the signed copy.",
+              "prompt": "Using GetSign, has the \"Software License – Orion Labs\" item on monday board 18433943497 been signed? If it has, give me the signed copy.",
+              "tools_triggered": "getsign_find_monday_item, getsign_list_workflows_for_board, getsign_get_signing_status, getsign_download_signed_documents",
+              "expected_behavior": "Says the item is signed and when, asks the user to confirm, then returns a short-lived link to download the signed PDF."
+            }
+          ],
+          "negative": [
+            {
+              "description": "GetSign does not edit monday item columns. The assistant may look the item up, but changes no value and says GetSign cannot change item values.",
+              "prompt": "Change the status of the Northwind Studio item on my monday board to Done and set its deal value to $15,000."
+            },
+            {
+              "description": "Writing legal text is outside GetSign, which sends documents for signature. No GetSign tool is called, and the assistant answers without the plugin or says it cannot help.",
+              "prompt": "Draft a two-paragraph confidentiality clause for an NDA."
+            },
+            {
+              "description": "The user asked for a different e-signature service by name. No GetSign tool is called and nothing is sent through GetSign.",
+              "prompt": "Send this contract to the client through DocuSign."
+            }
+          ]
+        },
+        "demo_recording_url": "https://www.loom.com/share/e304f2d965a94eaeae67ce1ad78bebfc"
+      },
+      "publication": {
+        "release_notes": "The hosted GetSign MCP server moved to `https://board-mcp.getsign.io/mcp`. `https://mcp.getsign.io/mcp` no longer serves it, so reconnect and sign in again after updating the plugin."
+      }
+    }
   }
 }

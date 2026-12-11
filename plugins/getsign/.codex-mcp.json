@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "getsign": {
-      "url": "https://mcp.getsign.io/mcp",
+      "url": "https://board-mcp.getsign.io/mcp",
       "extensions": {
         "com.openai": {
           "auth": {

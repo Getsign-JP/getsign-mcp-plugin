@@ -42,7 +42,7 @@ Want the server without the skills? Add it as a plain MCP server in Cursor:
 ```json
 {
   "mcpServers": {
-    "getsign": { "url": "https://mcp.getsign.io/mcp" }
+    "getsign": { "url": "https://board-mcp.getsign.io/mcp" }
   }
 }
 ```
