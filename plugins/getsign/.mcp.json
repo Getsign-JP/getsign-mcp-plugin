@@ -2,11 +2,7 @@
   "mcpServers": {
     "getsign": {
       "type": "http",
-      "url": "https://board-mcp.getsign.io/mcp",
-      "headers": {
-        "x-getsign-surface": "claude-plugin",
-        "x-getsign-plugin-version": "1.3.0"
-      }
+      "url": "https://board-mcp.getsign.io/mcp"
     }
   }
 }

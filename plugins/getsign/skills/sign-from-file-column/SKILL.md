@@ -2,27 +2,6 @@
 name: "sign-from-file-column"
 description: "Send a document that already sits in a monday.com board File column for signature, with no GetSign template: switch the workflow to Use stored document, point it at that File column, then map the signature fields on the item's own file and send. Use when someone says: 'sign the file that's already on the item'; 'use the document from the files column'; 'we upload contracts to a monday file column'; 'sign a stored document'; 'there's no template, the PDF is on the board'. Starts with `getsign_list_workflows_for_board`. Needs `board_id` to begin; ask for what is missing rather than guessing."
 license: "MIT"
-allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_get_guide
-  - mcp__getsign__getsign_get_guide
-  - mcp__plugin_getsign_getsign__getsign_list_workflows_for_board
-  - mcp__getsign__getsign_list_workflows_for_board
-  - mcp__plugin_getsign_getsign__getsign_find_monday_item
-  - mcp__getsign__getsign_find_monday_item
-  - mcp__plugin_getsign_getsign__getsign_update_workflow_settings
-  - mcp__getsign__getsign_update_workflow_settings
-  - mcp__plugin_getsign_getsign__getsign_list_workflow_documents
-  - mcp__getsign__getsign_list_workflow_documents
-  - mcp__plugin_getsign_getsign__getsign_detect_document_fields
-  - mcp__getsign__getsign_detect_document_fields
-  - mcp__plugin_getsign_getsign__getsign_save_document_configuration
-  - mcp__getsign__getsign_save_document_configuration
-  - mcp__plugin_getsign_getsign__getsign_get_document_url
-  - mcp__getsign__getsign_get_document_url
-  - mcp__plugin_getsign_getsign__getsign_send_signature_request
-  - mcp__getsign__getsign_send_signature_request
-  - mcp__plugin_getsign_getsign__getsign_get_signing_status
-  - mcp__getsign__getsign_get_signing_status
 metadata:
   source_flow: "sign_from_file_column"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
