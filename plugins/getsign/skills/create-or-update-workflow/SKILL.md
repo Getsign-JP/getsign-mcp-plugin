@@ -2,21 +2,6 @@
 name: "create-or-update-workflow"
 description: "Create a GetSign signing workflow on a monday.com board, or change an existing one's settings — sender identity and email, reminders, OTP, document generation, signature collection, share and track, or sourcing the document from a board File column. Use when someone says: 'create a getsign workflow'; 'set up a signing workflow on this board'; 'change the workflow settings'; 'update the sender email on this workflow'; 'enable sign anywhere'. Starts with `getsign_list_workflows_for_board`. Needs `board_id` to begin; ask for what is missing rather than guessing."
 license: "MIT"
-allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_get_guide
-  - mcp__getsign__getsign_get_guide
-  - mcp__plugin_getsign_getsign__getsign_list_workflows_for_board
-  - mcp__getsign__getsign_list_workflows_for_board
-  - mcp__plugin_getsign_getsign__getsign_ensure_board_view
-  - mcp__getsign__getsign_ensure_board_view
-  - mcp__plugin_getsign_getsign__getsign_create_workflow
-  - mcp__getsign__getsign_create_workflow
-  - mcp__plugin_getsign_getsign__getsign_get_workflow
-  - mcp__getsign__getsign_get_workflow
-  - mcp__plugin_getsign_getsign__getsign_find_monday_item
-  - mcp__getsign__getsign_find_monday_item
-  - mcp__plugin_getsign_getsign__getsign_update_workflow_settings
-  - mcp__getsign__getsign_update_workflow_settings
 metadata:
   source_flow: "create_or_update_workflow"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"

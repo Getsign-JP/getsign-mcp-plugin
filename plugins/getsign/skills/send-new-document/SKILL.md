@@ -2,35 +2,6 @@
 name: "send-new-document"
 description: "Send a document that has no GetSign template yet out for signature from a monday.com board: upload it, attach it to a signing workflow, map the signature fields, point them at a signer column, send, then track through to the signed copy. Use when someone says: 'send this for signature'; 'get this signed'; 'send the contract out for signing'; 'send this NDA to the client to sign'; 'email this document for a signature'. Starts with `getsign_guided_send_for_signature`. Needs `board_id`, `item_id` to begin; ask for what is missing rather than guessing."
 license: "MIT"
-allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_get_guide
-  - mcp__getsign__getsign_get_guide
-  - mcp__plugin_getsign_getsign__getsign_guided_send_for_signature
-  - mcp__getsign__getsign_guided_send_for_signature
-  - mcp__plugin_getsign_getsign__getsign_create_template
-  - mcp__getsign__getsign_create_template
-  - mcp__plugin_getsign_getsign__getsign_check_and_fix_document_placeholders
-  - mcp__getsign__getsign_check_and_fix_document_placeholders
-  - mcp__plugin_getsign_getsign__getsign_list_workflows_for_board
-  - mcp__getsign__getsign_list_workflows_for_board
-  - mcp__plugin_getsign_getsign__getsign_ensure_board_view
-  - mcp__getsign__getsign_ensure_board_view
-  - mcp__plugin_getsign_getsign__getsign_create_workflow
-  - mcp__getsign__getsign_create_workflow
-  - mcp__plugin_getsign_getsign__getsign_get_document_url
-  - mcp__getsign__getsign_get_document_url
-  - mcp__plugin_getsign_getsign__getsign_get_signer_data
-  - mcp__getsign__getsign_get_signer_data
-  - mcp__plugin_getsign_getsign__getsign_save_document_configuration
-  - mcp__getsign__getsign_save_document_configuration
-  - mcp__plugin_getsign_getsign__getsign_save_signing_order
-  - mcp__getsign__getsign_save_signing_order
-  - mcp__plugin_getsign_getsign__getsign_send_signature_request
-  - mcp__getsign__getsign_send_signature_request
-  - mcp__plugin_getsign_getsign__getsign_get_signing_status
-  - mcp__getsign__getsign_get_signing_status
-  - mcp__plugin_getsign_getsign__getsign_download_signed_documents
-  - mcp__getsign__getsign_download_signed_documents
 metadata:
   source_flow: "send_new_document"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"

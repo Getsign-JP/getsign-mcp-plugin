@@ -1,6 +1,6 @@
 {
   "name": "getsign",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
   "author": {
     "name": "GetSign",
@@ -44,8 +44,8 @@
       "Set up GetSign on our monday.com account"
     ],
     "brandColor": "#0073EA",
-    "composerIcon": "./assets/logo.svg",
-    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
     "screenshots": []
   },
   "extensions": {
@@ -102,7 +102,7 @@
         "demo_recording_url": "https://www.loom.com/share/e304f2d965a94eaeae67ce1ad78bebfc"
       },
       "publication": {
-        "release_notes": "The hosted GetSign MCP server moved to `https://board-mcp.getsign.io/mcp`. `https://mcp.getsign.io/mcp` no longer serves it, so reconnect and sign in again after updating the plugin."
+        "release_notes": "Meets the Claude plugin directory's policy for organizations it has not verified, which refused 1.3.0. Skills no longer declare `allowed-tools`, so Claude Code asks before a GetSign tool runs the first time. The Claude Code MCP entry no longer sends the `x-getsign-surface` and `x-getsign-plugin-version` labels. The logo ships as `assets/logo.png`, because the directory accepts no SVG. The set-up skill no longer describes the sign-in in terms of tokens."
       }
     }
   }

@@ -2,19 +2,6 @@
 name: "install-getsign-on-new-account"
 description: "Set up GetSign on a monday.com account for the first time: check whether the app is installed, hand the account admin a single link that covers both monday's install screen and OAuth consent, then confirm the connection works and add a GetSign board view. Use when someone says: 'set up getsign'; 'install getsign on monday'; 'connect my monday account to getsign'; 'getsign isn't installed'; 'onboard my account'. Starts with `getsign_account`. Needs no prior context — safe to run cold."
 license: "MIT"
-allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_get_guide
-  - mcp__getsign__getsign_get_guide
-  - mcp__plugin_getsign_getsign__getsign_account
-  - mcp__getsign__getsign_account
-  - mcp__plugin_getsign_getsign__getsign_connect
-  - mcp__getsign__getsign_connect
-  - mcp__plugin_getsign_getsign__getsign_list_workflows_for_board
-  - mcp__getsign__getsign_list_workflows_for_board
-  - mcp__plugin_getsign_getsign__getsign_ensure_board_view
-  - mcp__getsign__getsign_ensure_board_view
-  - mcp__plugin_getsign_getsign__getsign_create_workflow
-  - mcp__getsign__getsign_create_workflow
 metadata:
   source_flow: "install_getsign_on_new_account"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
@@ -38,15 +25,15 @@ forward, not a dead end.
 Keep these apart — they fail differently and the fixes are unrelated. Both are
 `getsign_account`, on different actions:
 
-- **Does this session's token work?** `action=preflight` (the default, and the
-  recommended first call) — checks a token is configured, then hits `/account`.
-  `action=status` is the weaker version: it only reports whether a token exists,
-  with no network call.
+- **Is this session signed in?** `action=preflight` (the default, and the
+  recommended first call) — checks the session is connected, then hits `/account`.
+  `action=status` is the weaker version: it only reports whether the session is
+  connected, with no network call.
 - **Is the app installed on the monday account?** `action=install_state`. Pass
   `account_id` for an account that has never connected.
 
-A working token does **not** prove the app is installed: when an account
-uninstalls, the account record survives and its tokens keep working. And
+A working sign-in does **not** prove the app is installed: when an account
+uninstalls, the account record survives and its sign-ins keep working. And
 installing never authorizes GetSign — the OAuth round trip always has to happen
 afterwards. That is why the check appears on both sides of the install below.
 
@@ -73,14 +60,14 @@ of one browser tab.
 
 `getsign_connect` covers both paths:
 
-- `action=oauth` (default) — a secure GetSign login. It returns
+- `action=oauth` (default) — sign in with monday.com. It returns
   `already_connected` with no URL when the session already works, so it will not
   pointlessly re-auth; pass `force=true` when you actually want a fresh login.
 - `action=install` — for an account that has never installed the app. Returns a
   single URL covering monday's install screen *and* OAuth consent, so one admin
   click covers both.
 
-Prefer this over asking anyone to paste a monday session token.
+Always connect this way; never ask anyone to paste monday.com credentials into the chat.
 
 `action=install` also returns advisory `install_app` mutation guidance. That is
 for a caller with its own monday admin API access (a monday MCP connector, say)
@@ -102,7 +89,7 @@ broken link — route it to an admin.
    - failures: If auth is missing, preflight does not call authenticated backend routes and returns getsign_connect as the next step. installed is tri-state — null means not known. Never infer install state from action=status or a successful /account.
 2. `getsign_connect`
    - next `getsign_account`
-   - failures: The user must approve access in the browser, then run getsign_account again. A valid token is never proof the app is installed — use getsign_account action=install_state. Installing ≠ authorizing.
+   - failures: The user must approve access in the browser, then run getsign_account again. A working sign-in is never proof the app is installed — use getsign_account action=install_state. Installing ≠ authorizing.
 3. `getsign_account`
    - next `getsign_connect`
    - failures: If auth is missing, preflight does not call authenticated backend routes and returns getsign_connect as the next step. installed is tri-state — null means not known. Never infer install state from action=status or a successful /account.

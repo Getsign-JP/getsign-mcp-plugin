@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Meets the Claude plugin directory's policy for organizations it has not verified, which refused 1.3.0. Skills no longer declare `allowed-tools`, so Claude Code asks before a GetSign tool runs the first time. The Claude Code MCP entry no longer sends the `x-getsign-surface` and `x-getsign-plugin-version` labels. The logo ships as `assets/logo.png`, because the directory accepts no SVG. The set-up skill no longer describes the sign-in in terms of tokens.
+
 ## 1.3.0
 
 - The hosted GetSign MCP server moved to `https://board-mcp.getsign.io/mcp`. `https://mcp.getsign.io/mcp` no longer serves it, so reconnect and sign in again after updating the plugin.
