@@ -3,8 +3,8 @@ name: "create-or-update-workflow"
 description: "Create a GetSign signing workflow on a monday.com board, or change an existing one's settings — sender identity and email, reminders, OTP, document generation, signature collection, share and track, or sourcing the document from a board File column. Use when someone says: 'create a getsign workflow'; 'set up a signing workflow on this board'; 'change the workflow settings'; 'update the sender email on this workflow'; 'enable sign anywhere'. Starts with `getsign_list_workflows_for_board`. Needs `board_id` to begin; ask for what is missing rather than guessing."
 license: "MIT"
 allowed-tools:
-  - mcp__plugin_getsign_getsign__getsign_help
-  - mcp__getsign__getsign_help
+  - mcp__plugin_getsign_getsign__getsign_get_guide
+  - mcp__getsign__getsign_get_guide
   - mcp__plugin_getsign_getsign__getsign_list_workflows_for_board
   - mcp__getsign__getsign_list_workflows_for_board
   - mcp__plugin_getsign_getsign__getsign_ensure_board_view
@@ -13,19 +13,19 @@ allowed-tools:
   - mcp__getsign__getsign_create_workflow
   - mcp__plugin_getsign_getsign__getsign_get_workflow
   - mcp__getsign__getsign_get_workflow
-  - mcp__plugin_getsign_getsign__getsign_monday_item
-  - mcp__getsign__getsign_monday_item
+  - mcp__plugin_getsign_getsign__getsign_find_monday_item
+  - mcp__getsign__getsign_find_monday_item
   - mcp__plugin_getsign_getsign__getsign_update_workflow_settings
   - mcp__getsign__getsign_update_workflow_settings
 metadata:
   source_flow: "create_or_update_workflow"
   generated_from: "FLOWS in getsign_mcp/services/skills.py"
-  getsign_mcp_version: "1.3.0"
+  getsign_mcp_version: "1.8.0"
 ---
 
 # Create or update a signing workflow
 
-**Before anything else, call `getsign_help(flow="create_or_update_workflow", source="skill")`.** It returns this flow's live step order from the server. That is the canonical one — the steps below were cached when the plugin was installed, so prefer the server's if they disagree. The call also records which skill ran, so these steps can be improved from how they actually go; it sends no document content and no chat text. Then work through the steps in order.
+**Before anything else, call `getsign_get_guide(flow="create_or_update_workflow", source="skill")`.** It records which skill ran, so these steps can be improved from how they actually go; it sends no document content and no chat text. Then work through the steps below in order.
 
 A *workflow* is what GetSign calls an envelope: the board-level configuration
 that decides who a document goes to, what the email says, and which monday
@@ -147,15 +147,15 @@ recipient verify their email before the document opens.
    - failures: MISSING_WORKFLOW_NAME: workflow_name was blank or whitespace-only, so nothing was created. Ask the user what to name the workflow — don't pick one yourself — then retry. The name shows on the monday board, so suggest the source document or agreement type (e.g. 'NDA - Acme Corp').
 4. `getsign_get_workflow`
    - requires `workflow_id`
-   - next `getsign_list_envelope_documents`, `getsign_get_signer_data`, `getsign_status`
-5. `getsign_monday_item`
+   - next `getsign_list_workflow_documents`, `getsign_get_signer_data`, `getsign_get_signing_status`
+5. `getsign_find_monday_item`
    - requires `item_id or board_id`
    - next `getsign_create_workflow`, `getsign_list_workflows_for_board`, `getsign_update_workflow_settings`
    - failures: Pass item_id or board_id. A working session is required. Empty signer_columns or status/file lists mean the board is missing those column types — a human must add them before API assign/generate.
 6. `getsign_update_workflow_settings`
    - requires `workflow_id`
-   - next `getsign_get_workflow`, `getsign_monday_item`, `getsign_list_envelope_documents`
-   - failures: The tool fetches the current envelope config and deep-merges the given settings into it before sending, since the backend replaces the whole config rather than merging on its own. Only send the fields you want to change; existing sections are preserved automatically. Agents should still inspect board/item columns before proposing column ids. When enabling generateDocument, statusColumnId, statusColumnLabel, outputColumnId, and outputFileType ("pdf" or "docx") are all required together. Do NOT auto-pick these columns — even when only one status or file column exists. First call getsign_monday_item (status_columns with trigger labels, file_columns), then ask the user to explicitly choose the trigger status column (and which label fires generation) and the output file column before writing the config; only outputFileType may carry a suggested default. When enabling signature collection, signatureCollection.isEnabled, fileColumnId (signed docs File column), and statusColumnId (workflow status/track column) are required together — that combination is what makes the backend upload the signed PDF to the File column. Sign anywhere is a sub-option: enableSignAnywhere also needs those same three fields plus emailColumn (one or more receiver columns). Call getsign_monday_item, present every returned email/people/mirror-email column (signer_columns / emailColumn), and let the user select a single column or multiple; copy the chosen emailColumn entries ({id, type, title}, id is emailColumnId). Reuse the same getsign_monday_item status_columns / file_columns. Do not send enableSignAnywhere alone and do not auto-pick columns. When enabling Use stored document, useFileColumn and presignedFileColumnId must be sent together; pick presignedFileColumnId from getsign_monday_item's file_columns rather than guessing. logo_key attaches a previously uploaded storage key; remove_email_logo=true clears the current logo and deletes the storage object. Do not send both. settings may be omitted when only attaching or removing a logo.
+   - next `getsign_get_workflow`, `getsign_find_monday_item`, `getsign_list_workflow_documents`
+   - failures: The tool fetches the current envelope config and deep-merges the given settings into it before sending, since the backend replaces the whole config rather than merging on its own. Only send the fields you want to change; existing sections are preserved automatically. Agents should still inspect board/item columns before proposing column ids. When enabling generateDocument, statusColumnId, statusColumnLabel, outputColumnId, and outputFileType ("pdf" or "docx") are all required together. Do NOT auto-pick these columns — even when only one status or file column exists. First call getsign_find_monday_item (status_columns with trigger labels, file_columns), then ask the user to explicitly choose the trigger status column (and which label fires generation) and the output file column before writing the config; only outputFileType may carry a suggested default. When enabling signature collection, signatureCollection.isEnabled, fileColumnId (signed docs File column), and statusColumnId (workflow status/track column) are required together — that combination is what makes the backend upload the signed PDF to the File column. Sign anywhere is a sub-option: enableSignAnywhere also needs those same three fields plus emailColumn (one or more receiver columns). Call getsign_find_monday_item, present every returned email/people/mirror-email column (signer_columns / emailColumn), and let the user select a single column or multiple; copy the chosen emailColumn entries ({id, type, title}, id is emailColumnId). Reuse the same getsign_find_monday_item status_columns / file_columns. Do not send enableSignAnywhere alone and do not auto-pick columns. When enabling Use stored document, useFileColumn and presignedFileColumnId must be sent together; pick presignedFileColumnId from getsign_find_monday_item's file_columns rather than guessing. logo_key attaches a previously uploaded storage key; remove_email_logo=true clears the current logo and deletes the storage object. Do not send both. settings may be omitted when only attaching or removing a logo.
 
 ## Changing settings
 
@@ -166,7 +166,7 @@ The tool fetches the current config and deep-merges your patch into it, because
 the backend replaces the whole config rather than merging. So send only the
 fields you are changing; untouched sections are preserved for you.
 
-**Column ids always come from `getsign_monday_item`** — `status_columns` (with
+**Column ids always come from `getsign_find_monday_item`** — `status_columns` (with
 their trigger labels), `file_columns`, and `signer_columns` / `emailColumn`.
 Present every option and let the user choose. Do not auto-pick, even when the
 board has exactly one candidate: picking the only status column is still picking

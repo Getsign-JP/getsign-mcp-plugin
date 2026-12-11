@@ -2,7 +2,7 @@
   "name": "getsign",
   "displayName": "GetSign",
   "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
-  "version": "1.2.6",
+  "version": "1.3.0",
   "author": {
     "name": "GetSign",
     "email": "appsupport@jetpackwork.com"
@@ -34,10 +34,10 @@
   "skills": "./skills/",
   "mcpServers": {
     "getsign": {
-      "url": "https://mcp.getsign.io/mcp",
+      "url": "https://board-mcp.getsign.io/mcp",
       "headers": {
         "x-getsign-surface": "cursor-plugin",
-        "x-getsign-plugin-version": "1.2.6"
+        "x-getsign-plugin-version": "1.3.0"
       }
     }
   }

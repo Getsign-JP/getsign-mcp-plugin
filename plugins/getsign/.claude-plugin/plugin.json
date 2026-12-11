@@ -3,7 +3,7 @@
   "name": "getsign",
   "displayName": "GetSign",
   "description": "Send documents for e-signature from monday.com boards and track them to completion. Upload a document or use one already in a board File column, map signature fields to a signer column, send, see who still hasn't signed, and download the signed copy.",
-  "version": "1.2.6",
+  "version": "1.3.0",
   "defaultEnabled": false,
   "author": {
     "name": "GetSign",
